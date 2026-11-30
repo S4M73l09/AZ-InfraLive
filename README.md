@@ -2,6 +2,30 @@
 
 Infraestructura en Azure con entornos separados, automatización CI/CD, autenticacion OIDC.
 
+## ¿Qué se ha conseguido?
+
+infraLive es un proyecto práctico para aprender a definir y validar infraestructura de Azure mediante código y procesos automatizados.
+
+En la fase se ha conseguido:  
+
+- **Preparar la infraestructura como código:** los recursos necesarios describen en archivos que pueden revisarse y versionarse.
+
+- **Automatizar las comprobaciones:** GitHub Actions revisa los cambios y genera una vista previa de lo que Terraform propone hacer.
+
+- **Añadir controles de seguridad:** Se buscan posibles secretos, configuraciones de riesgo y errores en el código.
+
+- **Separar la validación del despliegue:** staging permite probar los cambios sin crear ni eliminar los recursos de la aplicación en Azure.
+
+- **Proteger el estado de Terraform:** La información que Terraform utiliza para gestionar la infraestructura se guarda en un backend remoto administrado por el proyecto Bootstrap.
+
+- **Documentar el resultado:** Las capturas y videos muestran una ejecucion satisfactoria del workflow de staging.
+
+> **Estado actual:** La validación de staging se ha completado correctamente.
+> Esta fase no demuestra un despliegue en producción. AKS y el despliegue de producción
+> se abordarán más adelante.
+
+**Nota sobre seguridad:** Trivy, encargada de validar la seguridad y vulnerabilidades genera un informe informativo descargable; una validación en verde no significa necesariamente que no existan hallazgos. Se deja al usuario o al equipo el poder abordar de manera modular los diferentes cambios en el escaneo.
+
 ## Arquitectura actual
 
 La infraestructura se separa en dos repositorios:

@@ -1,0 +1,35 @@
+---
+name: Terraform mock test
+
+
+on: 
+  workflow_dispatch:
+
+
+permissions:
+  contents: read
+
+jobs:
+  network-tests:
+    name: Network module mock tests
+    runs-on: ubuntu-latest
+
+
+    defaults:
+      run:
+        working-directory: Infra-staging-tf
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.14.3
+
+      - name: Initialize without remote backend
+        run: terraform init -backend=false -lockfile=readonly -input=false
+
+      - name: Run network mock test
+        run: terraform test -filter=tests/network.tftest.hcl -no-color
