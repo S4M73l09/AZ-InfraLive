@@ -22,20 +22,20 @@ run "comprueba_red_y_subnet" {
 
 
   assert {
-    condition      = azurerm_virtual_network.general.name == "vnet-test"
-    error_message  = "La red virtual no tiene el nombre esperado."
+    condition     = azurerm_virtual_network.general.name == "vnet-test"
+    error_message = "La red virtual no tiene el nombre esperado."
   }
 
 
   assert {
-    condition      = azurerm_subnet.cae.address_prefixes == tolist(["10.20.2.0/24"])
-    error_message  = "La subnet no tiene el rango esperado."
+    condition     = azurerm_subnet.cae.address_prefixes == tolist(["10.20.2.0/24"])
+    error_message = "La subnet no tiene el rango esperado."
   }
 
 
   assert {
-    condition      = azurerm_private_dns_zone.containerapps.name == "privatelink.azurecontainerapps.io"
-    error_message  = "la zona DNS privada no tiene el nombre esperado."
+    condition     = azurerm_private_dns_zone.containerapps.name == "privatelink.azurecontainerapps.io"
+    error_message = "la zona DNS privada no tiene el nombre esperado."
   }
 }
 
