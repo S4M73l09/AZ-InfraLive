@@ -1,0 +1,70 @@
+---
+name: Terraform mock test
+
+
+on: 
+  push:
+    branches:
+      - staging
+    paths:
+      - 'Infra-staging-tf/tests/**'
+      - '.github/workflows/terraform-tests.yml'
+  workflow_dispatch:
+
+
+permissions:
+  contents: read
+
+jobs:
+  terraform-tests:
+    if: github.ref == 'refs/heads/staging'
+    name: Terraform mock tests
+    runs-on: ubuntu-latest
+
+
+    defaults:
+      run:
+        working-directory: Infra-staging-tf
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.14.3
+
+      - name: Initialize without remote backend
+        run: terraform init -backend=false -lockfile=readonly -input=false
+
+      - name: Run network mock test
+        id: network_test
+        continue-on-error: true
+        run: terraform test -filter=tests/network.tftest.hcl -no-color
+
+      - name: Run staging mock test
+        id: staging_test
+        continue-on-error: true
+        run: terraform test -filter=tests/staging.tftest.hcl -no-color
+
+      - name: Test summary
+        if: ${{ always() }}
+        env:
+          NETWORK_RESULT: ${{ steps.network_test.outcome }}
+          STAGING_RESULT: ${{ steps.staging_test.outcome }}
+        run: |
+          {
+            echo "## Terraform mock tests"
+            echo ""
+            echo "| Test | Resultado |"
+            echo "| --- | --- |"
+            echo "| Módulo de red | ${NETWORK_RESULT:-no ejecutado} |"
+            echo "| Configuración de staging | ${STAGING_RESULT:-no ejecutado} |"
+            echo ""
+            echo "Los tests utilizan providers simulados; no verifican un despliegue real en Azure."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail if a mock test failed
+        if: ${{ always() && (steps.network_test.outcome == 'failure' || steps.staging_test.outcome == 'failure') }}
+        run: exit 1
