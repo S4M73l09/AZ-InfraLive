@@ -18,6 +18,8 @@ name: 'PR Checks (staging)'
       - '.github/scripts/plan_counts.py'
       - 'Infra-main-tf/**'
       - '.github/actions/devsecops/**'
+      # Rutas que no activaran el workflow.
+      - '!Infra-staging-tf/tests/**'
 
 concurrency:
   group: infralive-pr-${{ github.base_ref }}-${{ github.ref }}

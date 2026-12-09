@@ -3,6 +3,12 @@ name: Terraform mock test
 
 
 on: 
+  push:
+    branches:
+      - staging
+    paths:
+      - 'Infra-staging-tf/tests/**'
+      - '.github/workflows/terraform-tests.yml'
   workflow_dispatch:
 
 

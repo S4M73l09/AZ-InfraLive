@@ -10,6 +10,7 @@ concurrency:
 
 jobs:
   approval-gate:
+    if: github.ref == 'refs/heads/staging'
     name: Approval gate
     runs-on: ubuntu-latest
     environment: staging-validation
@@ -35,33 +36,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7 
 
-      - name: Login to Azure using OIDC
-        uses: azure/login@v3
-        with:
-          client-id: ${{ vars.AZ_APPID }}
-          tenant-id: ${{ vars.AZ_TENANTID }}
-          subscription-id: ${{ vars.AZ_SUBSCRIPTION_ID }}
-
-      - name: Run ACR Task
+      - name: Build image without publishing
         run: |
-          az acr task run \
-            --registry "$ACR_NAME" \
-            --name "$ACR_TASK_NAME"
-
-      - name: Build Summary
-        run: |
-          echo "## ACR task completed" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Registry: $ACR_NAME" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Task: $ACR_TASK_NAME" >> "$GITHUB_STEP_SUMMARY"
+          docker build \
+            --file app/Dockerfile \
+            --tag infralive-validation:${{ github.sha }} \
+            .
 
       - name: Notify Failure
-        if: failure()
+        if: ${{ failure() }}
         uses: actions/github-script@v8 
         with:
           script: |
-            const title = `Staging image build failed: ${context.runId}`;
-            const body = `Workflow: ${context.workflow}\nRun: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const title = `Staging image validation failed: ${context.runId}`;
+            const body =
+              `Workflow: ${context.workflow}\n` +
+              `Run: ${context.serverUrl}/${context.repo.owner}/` +
+              `${context.repo.repo}/actions/runs/${context.runId}`;
+
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -69,3 +61,10 @@ jobs:
               body,
               labels: ['ci-failure']
             });
+
+      - name: Build Summary
+        run: |
+          echo "## Image build validated" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Dockerfile: app/Dockerfile" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Image built on the runner; not published." >> "$GITHUB_STEP_SUMMARY"
+

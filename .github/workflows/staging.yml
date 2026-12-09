@@ -10,6 +10,8 @@ name: 'InfraLive Staging'
       - 'Custom-roles/**'
       - '.github/workflows/staging.yml'
       - '.github/actions/devsecops/action.yml'
+      # Rutas que no activaran el workflow
+      - '!Infra-staging-tf/tests/**'
   workflow_dispatch:
     inputs:
       force:
