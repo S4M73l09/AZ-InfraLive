@@ -1,4 +1,15 @@
-# AZ-InfraLive
+<h1 align="center"> Az-InfraLive </h1> 
+
+<p align="center">
+  <img
+    src="https://img.shields.io/badge/protected%20by-gitleaks-green"
+    alt="Protected by GitLeaks"
+  >
+  <img
+    src="https://img.shields.io/badge/IaC%20scan-Trivy-blue"
+    alt="IaC scan with Trivy"
+  >
+</p>
 
 En esta rama `main` está destinada a la infraestructura de produccion de InfraLive.
 
@@ -12,39 +23,46 @@ Todas las pruebas de infraestructura se hacen utilizando Azure como provider pri
 
 ---
 
-# Estado y seguridad
+<h1 align="center"> Estado y seguridad </h1>
 
-![Protected by Gitleaks](https://img.shields.io/badge/protected%20by-gitleaks-blue)  
+<h2 align="center"> Staging </h2>
 
-GitLeaks se utiliza para detectar posibles secretos en el repositorio.
+<p align="center">
+  <a href="https://github.com/S4M73l09/AZ-InfraLive/actions/workflows/staging.yml">
+    <img
+      src="https://github.com/S4M73l09/AZ-InfraLive/actions/workflows/staging.yml/badge.svg?branch=staging"
+      alt="Staging CI"
+    >
+  <a href="https://github.com/S4M73l09/AZ-InfraLive/actions/workflows/terraform-tests.yml">
+    <img
+      src="https://github.com/S4M73l09/AZ-InfraLive/actions/workflows/terraform-tests.yml/badge.svg?branch=staging"
+      alt="Terraform test mock workflow"
+    >
+  </a>
+</p>
 
-## Staging
+<h2 align="center"> Production </h2>
 
-[![Staging CI](https://github.com/S4M73l09/AZ-InfraLive/actions/workflows/staging.yml/badge.svg?branch=staging)](https://github.com/S4M73l09/AZ-InfraLive/actions/workflows/staging.yml)
-
-El badge de staging muestra el estado de su workflow de validación. 
-
-[![Terraform tests](https://github.com/S4M73l09/AZ-InfraLive/actions/workflows/terraform-tests.yml/badge.svg?branch=staging)](https://github.com/S4M73l09/AZ-InfraLive/actions/workflows/terraform-tests.yml)
-
-El badge de el workflow encargado de las pruebas de Terraform
-
-
-## Prod
-
-[![prodCI/CD](https://github.com/S4M73l09/AZ-InfraLive/actions/workflows/plan-prod.yml/badge.svg?branch=main)](https://github.com/S4M73l09/AZ-InfraLive/actions/workflows/plan-prod.yml)
-
+<p align="center">
+  <a href="https://github.com/S4M73l09/AZ-InfraLive/actions/workflows/plan-prod.yml">
+    <img
+      src="https://github.com/S4M73l09/AZ-InfraLive/actions/workflows/plan-prod.yml/badge.svg?branch=main"
+      alt="ProdCI/CD Workflow"
+    >
+  </a>
+</p>
 
 
 ---
 
-## Producción: estado actual
+<h1 align="center"> Producción: estado actual </h2>
 
 El flujo de producción todavía está en construcción: faltan la configuración
 `Infra-main-tf/` y la verificación completa del workflow.
 La validación de staging no implica que la infraestructura de producción se haya
 desplegado ni garantiza que un futuro `apply` vaya a completarse sin errores.
 
-## Plan y aplicación de Terraform
+<h2 align="center"> Plan y aplicación de Terraform </h2>
 
 El borrador `.github/workflows/plan-prod.yml` se activa en `main` mediante
 `push` en rutas configuradas o manualmente con `workflow_dispatch`:
@@ -134,7 +152,10 @@ generación y el runner, y revisar su procedencia y avisos de seguridad. El
 cifrado del artifact no protege automáticamente el state remoto, los logs ni
 otros archivos que pudieran contener información sensible.
 
-## Autenticación OIDC y environments
+---
+
+
+<h1 align="center"> Autenticación OIDC y environments </h2>
 
 GitHub Actions utiliza OIDC para obtener credenciales temporales de Azure. La
 aplicación de producción `oidc-infralive-main` dispone de credenciales
@@ -159,8 +180,7 @@ Azure y del backend remoto deben revisarse antes de ejecutar el plan o apply.
 
 - Incorporar la configuración y los módulos de `Infra-main-tf/`, con el backend
   de producción administrado por Bootstrap.
-- Incorporar el composite DevSecOps y verificar el workflow completo.
-- Corregir el cifrado, el nombre del artifact y la ruta del plan en `apply`.
+- Añadido composite `DevSecOps`, queda verificar el workflow completo.
 - Verificar la revisión del plan, la restauración del contexto y el flujo de
   aprobación antes de desplegar.
 - Revisar costes y planificar la limpieza posterior de recursos de demostración.
