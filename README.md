@@ -467,6 +467,8 @@ Archivo principal: `Infra-staging-tf/main.tf`
   - App Nginx privada (ingress interno)
   - Escalado HTTP/KEDA vía `azapi`
 - ACR: `infraliveacr`
+- Identidad administrada independiente: `id-containerapp-acr-staging`, prevista
+  para que la aplicación obtenga imágenes del ACR mediante el rol `AcrPull`.
 - ACR Task:
   - Recurso: `azurerm_container_registry_task.nginx_build`
   - Contexto Git: `${var.repo_url}#refs/heads/${var.repo_branch}`
@@ -503,6 +505,8 @@ Archivo: `.github/workflows/staging.yml`
 - Dispara en `staging` o manual (`workflow_dispatch`)
 - Login OIDC a Azure
 - `fmt`, `init`, `tflint`, `trivy`, `validate`, `plan`
+- La ejecución manual permite seleccionar `enable_container_app`; en un push
+  a staging se utiliza `true`.
 - Artifact de plan (`plan.out`) y summary en workflow
 - Guardrails destructivos:
   - bloquea `delete` por defecto
@@ -510,6 +514,25 @@ Archivo: `.github/workflows/staging.yml`
   - bypass manual con:
     - `allow_destroy=true`
     - `allow_replace=true`
+
+#### Validación por fases
+
+```text
+enable_container_app = false → plan de infraestructura base, sin aplicación
+enable_container_app = true  → plan que incluye la Container App y su escalado
+```
+
+La identidad administrada y la asignación `AcrPull` se declaran en ambas fases,
+para poder preparar el acceso al ACR antes de crear la aplicación. La identidad
+de GitHub Actions mediante OIDC es distinta de la identidad usada por la app.
+Los tests con mocks contemplan ambas opciones; staging no aplica recursos ni
+publica imágenes mediante este workflow.
+
+**Pendiente de verificar:** la referencia al principal de la identidad en el
+rol debe corregirse y los tests y el workflow deben volver a ejecutarse. En un
+despliegue real, pasar a `false` después de crear la aplicación podría proponer
+su eliminación; revisar siempre el plan. También deben comprobarse los permisos
+de la identidad que ejecuta Terraform para crear asignaciones de roles.
 
 ### Workflow PR
 

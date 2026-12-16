@@ -10,8 +10,9 @@ run "configuracion_base_staging" {
   command = plan
 
   variables {
-    enable_acr_task = false
-    repo_token      = ""
+    enable_acr_task      = false
+    repo_token           = ""
+    enable_container_app = true
   }
 
 
@@ -31,7 +32,7 @@ run "configuracion_base_staging" {
   }
 
   assert {
-    condition     = azurerm_container_app.nginx.revision_mode == "Single"
+    condition     = azurerm_container_app.nginx[0].revision_mode == "Single"
     error_message = "La aplicación debe utilizar el modo de revisión Single."
   }
 
@@ -43,5 +44,30 @@ run "configuracion_base_staging" {
   assert {
     condition     = length(azurerm_container_registry_task.nginx_build) == 0
     error_message = "La ACR Task no debe declararse cuando está deshabilitada."
+  }
+}
+
+run "infraestructura_sin_container_app" {
+  command = plan
+
+  variables {
+    enable_container_app = false
+    enable_acr_task      = false
+    repo_token           = ""
+  }
+
+  assert {
+    condition     = length(azurerm_container_app.nginx) == 0
+    error_message = "La Container App no debe declararse cuando está deshabilitada."
+  }
+
+  assert {
+    condition     = length(azapi_update_resource.nginx_scale) == 0
+    error_message = "El escalado no debe declararse sin la Container App."
+  }
+
+  assert {
+    condition     = azurerm_role_assignment.acr_pull_containerapp.role_definition_name == "AcrPull"
+    error_message = "El rol AcrPull debe estar definido incluso sin la Container App."
   }
 }

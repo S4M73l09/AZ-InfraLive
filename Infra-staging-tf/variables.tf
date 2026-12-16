@@ -85,3 +85,9 @@ variable "repo_token" {
   sensitive   = true
   default     = ""
 }
+
+variable "enable_container_app" {
+  description = "Incluye la Container App y sus recursos asociados."
+  type        = bool
+  default     = true
+}

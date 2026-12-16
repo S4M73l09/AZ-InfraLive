@@ -26,6 +26,11 @@ name: 'InfraLive Staging'
         description: 'Allow plans with replace actions (manual override)'
         required: false
         default: 'false'
+      enable_container_app:
+        description: 'Incluir Container App en el plan de staging'
+        type: boolean
+        required: true
+        default: true
 
 concurrency:
   group: infralive-staging-${{ github.ref }}
@@ -50,6 +55,7 @@ jobs:
       ARM_SUBSCRIPTION_ID: ${{ vars.AZ_SUBSCRIPTION_ID }}
       TF_VAR_enable_acr_task: "true"
       TF_VAR_repo_token: ${{ secrets.REPO_PAT }}
+      TF_VAR_enable_container_app: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.enable_container_app) || 'true' }}
     outputs:
       exit_code: ${{ steps.plan.outputs.exit_code }}
     permissions:

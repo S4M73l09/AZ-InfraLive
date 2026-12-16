@@ -61,20 +61,29 @@ resource "azurerm_private_dns_a_record" "containerapps_env" {
   records             = [azurerm_container_app_environment.staging.static_ip_address]
 }
 
+resource "azurerm_user_assigned_identity" "containerapp_acr" {
+  name                = "id-containerapp-acr-staging"
+  resource_group_name = data.azurerm_resource_group.staging.name
+  location            = var.location
+}
+
 # Container App privada de staging; consume imagen desde ACR via identidad administrada.
 resource "azurerm_container_app" "nginx" {
+  count                        = var.enable_container_app ? 1 : 0
   name                         = var.containerapp_name
   resource_group_name          = data.azurerm_resource_group.staging.name
   container_app_environment_id = azurerm_container_app_environment.staging.id
+  depends_on                   = [azurerm_role_assignment.acr_pull_containerapp]
   revision_mode                = "Single"
 
   identity {
-    type = "SystemAssigned"
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.containerapp_acr.id]
   }
 
   registry {
     server   = azurerm_container_registry.staging.login_server
-    identity = "SystemAssigned"
+    identity = azurerm_user_assigned_identity.containerapp_acr.id
   }
 
   ingress {
@@ -104,8 +113,9 @@ resource "azurerm_container_app" "nginx" {
 
 # Escalado HTTP/KEDA aplicado con AzAPI para cubrir capacidades no expuestas totalmente en azurerm.
 resource "azapi_update_resource" "nginx_scale" {
+  count       = var.enable_container_app ? 1 : 0
   type        = "Microsoft.App/containerApps@2023-05-01"
-  resource_id = azurerm_container_app.nginx.id
+  resource_id = azurerm_container_app.nginx[0].id
 
   body = jsonencode({
     properties = {
@@ -152,7 +162,7 @@ resource "azurerm_container_registry" "staging" {
 resource "azurerm_role_assignment" "acr_pull_containerapp" {
   scope                = azurerm_container_registry.staging.id
   role_definition_name = "AcrPull"
-  principal_id         = azurerm_container_app.nginx.identity[0].principal_id
+  principal_id         = azurerm_user_assigned_identity.containerapp_acr.principal_id
 }
 
 # resource "azurerm_monitor_workspace" "staging" {
@@ -204,7 +214,7 @@ resource "azurerm_container_registry_task" "nginx_build" {
 
 output "nginx_fqdn" {
   description = "Container App FQDN interno (ingress privado)."
-  value       = azurerm_container_app.nginx.ingress[0].fqdn
+  value       = var.enable_container_app ? azurerm_container_app.nginx[0].ingress[0].fqdn : null
 }
 
 # output "grafana_endpoint" {
